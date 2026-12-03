@@ -1,16 +1,33 @@
-# This is a sample Python script.
+import secrets
+import string
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+ALPHABET = string.ascii_letters + string.digits
 
+def generate_password(length: int) -> str:
+    if not isinstance(length, int):
+        raise TypeError("Password length must be an integer.")
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+    return "".join(secrets.choice(ALPHABET) for _ in range(length))
 
+def prompt_password_length() -> int:
+    while True:
+        value = input("Please enter a password length: ").strip()
+        try:
+            length = int(value)
+        except ValueError:
+            print("Please enter a valid number.")
+            continue
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
+        if length < 4:
+            print("Password length must be greater than or equal to 4.")
+            continue
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+        return length
+
+def main():
+    length = prompt_password_length()
+    password = generate_password(length)
+    print(f"Generated password: {password}")
+
+if __name__ == "__main__":
+    main()
