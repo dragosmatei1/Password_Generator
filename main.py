@@ -51,6 +51,30 @@ def generate_password(length: int,
 
     return "".join(chars)
 
+def copy_to_clipboard(text: str) -> bool:
+    try:
+        import pyperclip
+
+        pyperclip.copy(text)
+        return True
+    except Exception as exc:
+        print(f"[debug pyperclip]: {exc}")
+
+    try:
+        import tkinter as tk
+
+        root = tk.Tk()
+        root.withdraw()
+        root.clipboard_clear()
+        root.clipboard_append(text)
+        root.update()
+        root.after(100, root.destroy)
+        root.mainloop()
+        return True
+    except Exception as exc:
+        print(f"[debug tkinter]: {exc}")
+        return False
+
 def prompt_password_length() -> int:
     while True:
         value = input("Please enter a password length: ").strip()
@@ -70,6 +94,11 @@ def main():
     length = prompt_password_length()
     password = generate_password(length, False, False, True, True)
     print(f"Generated password: {password}")
+    if input("Copy to clipboard? (y/n): ").strip().lower() in {"y", "yes"}:
+        if copy_to_clipboard(password):
+            print("Copied to clipboard.")
+        else:
+            print("Couldn't copy to clipboard.")
 
 if __name__ == "__main__":
     main()
