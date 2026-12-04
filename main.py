@@ -75,25 +75,65 @@ def copy_to_clipboard(text: str) -> bool:
         print(f"[debug tkinter]: {exc}")
         return False
 
-def prompt_password_length() -> int:
+def prompt_bool(message: str, default: bool = True) -> bool:
+    hint = "Y/n" if default else "y/N"
     while True:
-        value = input("Please enter a password length: ").strip()
-        try:
-            length = int(value)
-        except ValueError:
-            print("Please enter a valid number.")
-            continue
+        choice = input(f"{message} ({hint}): ").strip().lower()
+        if not choice:
+            return default
+        if choice in {"y", "yes"}:
+            return True
+        if choice in {"n", "no"}:
+            return False
+        print("Please enter 'y' or 'n'.")
 
-        if length < 4:
-            print("Password length must be greater than or equal to 4.")
-            continue
 
-        return length
+def prompt_non_negative_int(message: str, default: int, min_value: int = 0) -> int:
+    while True:
+        raw = input(f"{message} [{default}]: ").strip()
+        if not raw:
+            if default >= min_value:
+                return default
+        else:
+            try:
+                value = int(raw)
+                if value >= min_value:
+                    return value
+            except ValueError:
+                pass
+        print(f"Please enter a number greater than or equal to {min_value}.")
+
+
+def prompt_password_details() -> list:
+    length = prompt_non_negative_int("Please enter a password length", default=16, min_value=1)
+
+    use_lower = prompt_bool("Include lowercase letters?", default=True)
+    use_upper = prompt_bool("Include uppercase letters?", default=True)
+    use_digits = prompt_bool("Include digits?", default=True)
+    use_symbols = prompt_bool("Include special characters?", default=True)
+
+    min_lower = prompt_non_negative_int("Minimum lowercase letters", default=1) if use_lower else 0
+    min_upper = prompt_non_negative_int("Minimum uppercase letters", default=1) if use_upper else 0
+    min_digits = prompt_non_negative_int("Minimum digits", default=1) if use_digits else 0
+    min_symbols = prompt_non_negative_int("Minimum special characters", default=1) if use_symbols else 0
+
+    return [
+        length,
+        use_lower,
+        use_upper,
+        use_digits,
+        use_symbols,
+        min_lower,
+        min_upper,
+        min_digits,
+        min_symbols,
+    ]
 
 def main():
-    length = prompt_password_length()
-    password = generate_password(length, False, False, True, True)
+    details = prompt_password_details()
+    password = generate_password(*details)
     print(f"Generated password: {password}")
+
     if input("Copy to clipboard? (y/n): ").strip().lower() in {"y", "yes"}:
         if copy_to_clipboard(password):
             print("Copied to clipboard.")
