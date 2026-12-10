@@ -1,5 +1,6 @@
 import secrets
 import string
+import streamlit as st
 
 LOWER = string.ascii_lowercase
 UPPER = string.ascii_uppercase
@@ -75,70 +76,35 @@ def copy_to_clipboard(text: str) -> bool:
         print(f"[debug tkinter]: {exc}")
         return False
 
-def prompt_bool(message: str, default: bool = True) -> bool:
-    hint = "Y/n" if default else "y/N"
-    while True:
-        choice = input(f"{message} ({hint}): ").strip().lower()
-        if not choice:
-            return default
-        if choice in {"y", "yes"}:
-            return True
-        if choice in {"n", "no"}:
-            return False
-        print("Please enter 'y' or 'n'.")
-
-
-def prompt_non_negative_int(message: str, default: int, min_value: int = 0) -> int:
-    while True:
-        raw = input(f"{message} [{default}]: ").strip()
-        if not raw:
-            if default >= min_value:
-                return default
-        else:
-            try:
-                value = int(raw)
-                if value >= min_value:
-                    return value
-            except ValueError:
-                pass
-        print(f"Please enter a number greater than or equal to {min_value}.")
-
-
-def prompt_password_details() -> list:
-    length = prompt_non_negative_int("Please enter a password length", default=16, min_value=1)
-
-    use_lower = prompt_bool("Include lowercase letters?", default=True)
-    use_upper = prompt_bool("Include uppercase letters?", default=True)
-    use_digits = prompt_bool("Include digits?", default=True)
-    use_symbols = prompt_bool("Include special characters?", default=True)
-
-    min_lower = prompt_non_negative_int("Minimum lowercase letters", default=1) if use_lower else 0
-    min_upper = prompt_non_negative_int("Minimum uppercase letters", default=1) if use_upper else 0
-    min_digits = prompt_non_negative_int("Minimum digits", default=1) if use_digits else 0
-    min_symbols = prompt_non_negative_int("Minimum special characters", default=1) if use_symbols else 0
-
-    return [
-        length,
-        use_lower,
-        use_upper,
-        use_digits,
-        use_symbols,
-        min_lower,
-        min_upper,
-        min_digits,
-        min_symbols,
-    ]
-
 def main():
-    details = prompt_password_details()
-    password = generate_password(*details)
-    print(f"Generated password: {password}")
+    st.title("Password Generator")
 
-    if input("Copy to clipboard? (y/n): ").strip().lower() in {"y", "yes"}:
-        if copy_to_clipboard(password):
-            print("Copied to clipboard.")
-        else:
-            print("Couldn't copy to clipboard.")
+    length = st.slider("Length", min_value=1, max_value=64, value=16)
+
+    c1, c2 = st.columns(2)
+    with c1:
+        use_lower = st.checkbox("Lowercase (a-z)", value=True)
+        min_lower = st.number_input("Min lowercase", min_value=0, max_value=length, value=1, disabled=not use_lower)
+
+        use_digits = st.checkbox("Digits (0-9)", value=True)
+        min_digits = st.number_input("Min digits", min_value=0, max_value=length, value=1, disabled=not use_digits)
+
+    with c2:
+        use_upper = st.checkbox("Uppercase (A-Z)", value=True)
+        min_upper = st.number_input("Min uppercase", min_value=0, max_value=length, value=1, disabled=not use_upper)
+
+        use_symbols = st.checkbox("Symbols (!@#$)", value=True)
+        min_symbols = st.number_input("Min symbols", min_value=0, max_value=length, value=1, disabled=not use_symbols)
+
+    if st.button("Generate", type="primary"):
+        try:
+            pwd = generate_password(
+                length, use_lower, use_upper, use_digits, use_symbols,
+                int(min_lower), int(min_upper), int(min_digits), int(min_symbols)
+            )
+            st.code(pwd, language=None)
+        except ValueError as e:
+            st.error(str(e))
 
 if __name__ == "__main__":
     main()
