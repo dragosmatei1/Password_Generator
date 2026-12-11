@@ -1,3 +1,4 @@
+import math
 import secrets
 import string
 import streamlit as st
@@ -76,6 +77,61 @@ def copy_to_clipboard(text: str) -> bool:
         print(f"[debug tkinter]: {exc}")
         return False
 
+def calculate_entropy(password: str) -> float:
+    if not password:
+        return 0.0
+
+    pool_size = 0
+    if any(c in string.ascii_lowercase for c in password):
+        pool_size += len(string.ascii_lowercase)  # 26
+    if any(c in string.ascii_uppercase for c in password):
+        pool_size += len(string.ascii_uppercase)  # 26
+    if any(c in string.digits for c in password):
+        pool_size += len(string.digits)  # 10
+    if any(c in string.punctuation for c in password):
+        pool_size += len(string.punctuation)  # 32
+
+    if pool_size == 0:
+        return 0.0
+
+    return len(password) * math.log2(pool_size)
+
+def estimate_crack_time(entropy: float, guesses_per_sec: float = 1e11) -> tuple[str, str, float]:
+    if entropy <= 0:
+        return "Very weak", "Instant", 0.0
+
+    seconds = (2 ** (entropy - 1)) / guesses_per_sec
+
+    if seconds < 1:
+        time_str = "Instant (< 1 second)"
+    elif seconds < 60:
+        time_str = f"{int(seconds)} seconds"
+    elif seconds < 3600:
+        time_str = f"{int(seconds // 60)} minutes"
+    elif seconds < 86400:
+        time_str = f"{int(seconds // 3600)} hours"
+    elif seconds < 86400 * 365.25:
+        time_str = f"{int(seconds // 86400)} days"
+    elif seconds < 86400 * 365.25 * 1_000_000:
+        years = seconds / (86400 * 365.25)
+        time_str = f"{years:,.0f} years"
+    else:
+        time_str = "Imposible"
+
+    progress = min(entropy / 128.0, 1.0)
+    if entropy < 40:
+        label = "Very weak"
+    elif entropy < 60:
+        label = "Weak"
+    elif entropy < 80:
+        label = "Moderate"
+    elif entropy < 120:
+        label = "Strong"
+    else:
+        label = "Very strong"
+
+    return label, time_str, progress
+
 def main():
     st.title("Password Generator")
 
@@ -102,7 +158,18 @@ def main():
                 length, use_lower, use_upper, use_digits, use_symbols,
                 int(min_lower), int(min_upper), int(min_digits), int(min_symbols)
             )
-            st.code(pwd, language=None)
+
+            if pwd:
+                st.code(pwd, language=None)
+
+                entropy = calculate_entropy(pwd)
+                strength_label, crack_time, progress = estimate_crack_time(entropy)
+
+                st.progress(progress, text=f"Security level: **{strength_label}**")
+
+                col1, col2 = st.columns(2)
+                col1.metric("Entropy", f"{entropy:.1f} bits")
+                col2.metric("Estimated crack time", crack_time)
         except ValueError as e:
             st.error(str(e))
 
