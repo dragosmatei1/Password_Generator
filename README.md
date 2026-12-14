@@ -31,10 +31,3 @@ Higher bit values indicate exponentially greater resistance to brute-force attac
 
 - **Language:** Python 3.12
 - **Web Framework:** Streamlit
-
-## Getting Started
-
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/dragosmatei1/Password_Generator.git](https://github.com/dragosmatei1/Password_Generator.git)
-   cd Password_Generator
