@@ -31,3 +31,12 @@ Higher bit values indicate exponentially greater resistance to brute-force attac
 
 - **Language:** Python 3.12
 - **Web Framework:** Streamlit
+
+## Getting Started
+
+### Run with Docker (Recommended)
+
+You can pull and run the pre-built image directly from Docker Hub without cloning the repository:
+
+```bash
+docker run -d -p 8501:8501 dragosdrg65/password-generator:latest
