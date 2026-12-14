@@ -1,4 +1,4 @@
-# Password Generator & Entropy Strength Analyzer
+# Password Generator
 
 A web-based password generator built with **Python** and **Streamlit** that creates customizable, policy-compliant passwords and evaluates their cryptographic strength using information entropy.
 
